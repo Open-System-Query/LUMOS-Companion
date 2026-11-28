@@ -1,0 +1,217 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LUMOS.Companion"
+        x:Class="LUMOS.Companion.MainWindow"
+        Title="LUMOS Companion"
+        Icon="/Assets/icon.ico"
+        Width="1280"
+        Height="720"
+        MinWidth="640"
+        MinHeight="360"
+        Background="#000000"
+        WindowStartupLocation="CenterScreen">
+    <Grid x:Name="RootGrid" Background="#000000">
+        <!-- Full-bleed LUMOS Desktop surface (GPU vector LUMUI surface + legacy raster fallback) -->
+        <Border x:Name="DisplaySurface"
+                Background="#000000"
+                Focusable="True"
+                IsVisible="False"
+                AutomationProperties.Name="LUMOS Companion">
+            <Grid>
+                <local:LumuiVectorSurface x:Name="VectorSurface"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch"
+                                          IsVisible="False" />
+                <Image x:Name="DisplayImage"
+                       Stretch="Fill"
+                       HorizontalAlignment="Stretch"
+                       VerticalAlignment="Stretch"
+                       RenderOptions.BitmapInterpolationMode="MediumQuality" />
+            </Grid>
+        </Border>
+
+        <!-- Compact connected audio forwarding toggle pill tucked cleanly beside left Start label (Ctrl+Shift+A) -->
+        <Button x:Name="AudioTogglePill"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="156,5,0,0"
+                Height="22"
+                Padding="9,0"
+                VerticalContentAlignment="Center"
+                HorizontalContentAlignment="Center"
+                FontSize="10.5"
+                FontWeight="SemiBold"
+                Opacity="0.90"
+                ZIndex="5"
+                IsVisible="False"
+                Content="Audio: Phone"
+                ToolTip.Tip="Toggle forwarding phone audio to this PC (Ctrl+Shift+A)"
+                Click="OnAudioTogglePillClicked" />
+
+        <!-- Accessible live-region bridge for Narrator / NVDA / Orca / VoiceOver announcements -->
+        <TextBlock x:Name="A11yLiveRegion"
+                   Width="1"
+                   Height="1"
+                   Opacity="0.01"
+                   IsHitTestVisible="False"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Top"
+                   AutomationProperties.LiveSetting="Polite" />
+
+        <!-- Waiting / Connection view supporting both Mosaic and Aura companion themes -->
+        <Grid x:Name="WaitingOverlay"
+              Background="#000000"
+              IsVisible="True">
+            <!-- Top smoked-charcoal satin bar shown in Aura theme -->
+            <Border x:Name="AuraTopBar"
+                    Height="36"
+                    VerticalAlignment="Top"
+                    IsVisible="False"
+                    BorderThickness="0,0,0,1"
+                    BorderBrush="#33FFFFFF">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Color="#E020252D" Offset="0" />
+                        <GradientStop Color="#EE101318" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <DockPanel Margin="18,0,18,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" DockPanel.Dock="Left">
+                        <Image Source="/Assets/icon.png" Width="16" Height="16" VerticalAlignment="Center" />
+                        <TextBlock Text="LUMOS Companion" Foreground="#F6F8FA" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock x:Name="TopBarThemeBadge" Text="Aura" Foreground="#8CC63F" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                </DockPanel>
+            </Border>
+
+            <!-- Dynamic theme selector (built-in Mosaic / Aura + custom JSON themes + Import) -->
+            <Border x:Name="ThemeSwitcherBar"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,44,32,0"
+                    Padding="10,6"
+                    CornerRadius="0"
+                    Background="Transparent"
+                    ZIndex="2">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock x:Name="ThemeLabel"
+                               Text="Theme"
+                               VerticalAlignment="Center"
+                               Margin="0,0,6,0"
+                               FontSize="12"
+                               Foreground="#8A95A5" />
+                    <StackPanel x:Name="ThemeButtonsPanel" Orientation="Horizontal" Spacing="6" />
+                    <Button x:Name="ImportThemeButton"
+                            Content="+ Import JSON"
+                            Padding="10,6"
+                            FontSize="11.5"
+                            FontWeight="SemiBold"
+                            BorderThickness="1"
+                            ToolTip.Tip="Load a custom LUMUI or Companion theme .json file"
+                            Click="OnImportThemeClicked" />
+                </StackPanel>
+            </Border>
+
+            <!-- Content card (frameless in Mosaic, glossy elevated glass card in Aura) -->
+            <Border x:Name="HeroCard"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Left"
+                    Margin="64,64,64,20"
+                    MaxWidth="660"
+                    Padding="0"
+                    CornerRadius="0"
+                    BorderThickness="0"
+                    Background="Transparent">
+                <StackPanel Spacing="13">
+                    <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                        <Border x:Name="LogoBadge"
+                                Width="44"
+                                Height="44"
+                                CornerRadius="0"
+                                Padding="4"
+                                Background="Transparent">
+                            <Image Source="/Assets/icon.png"
+                                   Width="36"
+                                   Height="36"
+                                   VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock x:Name="TitleHeading"
+                                   Text="LUMOS Companion"
+                                   FontSize="36"
+                                   FontWeight="Light"
+                                   Foreground="#FFFFFF"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="StatusText"
+                               Text="Waiting for a LUMOS device over USB..."
+                               FontSize="17"
+                               Foreground="#B8B8B8"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock x:Name="SubtitleText"
+                               Text="Connect your LUMOS device with a USB cable. LUMOS Companion discovers it automatically."
+                               FontSize="13.5"
+                               Foreground="#888888"
+                               TextWrapping="Wrap" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+                        <TextBox x:Name="HostInput"
+                                 Width="280"
+                                 PlaceholderText="Optional device address"
+                                 Background="#141414"
+                                 Foreground="#FFFFFF"
+                                 BorderBrush="#333333"
+                                 BorderThickness="1"
+                                 CornerRadius="0"
+                                 Padding="10,7"
+                                 AutomationProperties.Name="Device address" />
+                        <Button x:Name="ConnectButton"
+                                Content="Connect"
+                                Background="#1F9AD9"
+                                Foreground="#FFFFFF"
+                                BorderThickness="0"
+                                CornerRadius="0"
+                                Padding="20,7"
+                                FontWeight="SemiBold"
+                                Click="OnConnectClicked" />
+                    </StackPanel>
+
+                    <CheckBox x:Name="AudioForwardCheckBox"
+                              Content="Play phone audio on this PC (mute phone speaker)"
+                              IsChecked="False"
+                              FontSize="13"
+                              Foreground="#B8B8B8"
+                              Margin="0,0,0,0"
+                              IsCheckedChanged="OnAudioForwardCheckedChanged" />
+
+                    <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,6,0,0" RowSpacing="6">
+                        <TextBlock x:Name="Hint0" Grid.Row="0" Grid.Column="0" Text="Top edge" Foreground="#1F9AD9" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Expand status bar and Action Center" Foreground="#9A9A9A" FontSize="13" />
+
+                        <TextBlock x:Name="Hint1" Grid.Row="1" Grid.Column="0" Text="Bottom edge" Foreground="#1F9AD9" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="Open running applications switcher" Foreground="#9A9A9A" FontSize="13" />
+
+                        <TextBlock x:Name="Hint2" Grid.Row="2" Grid.Column="0" Text="Tap Super key" Foreground="#1F9AD9" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="Toggle Start screen" Foreground="#9A9A9A" FontSize="13" />
+
+                        <TextBlock x:Name="Hint3" Grid.Row="3" Grid.Column="0" Text="Hold Super key" Foreground="#1F9AD9" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="Enter side-by-side multitask view" Foreground="#9A9A9A" FontSize="13" />
+
+                        <TextBlock x:Name="Hint4" Grid.Row="4" Grid.Column="0" Text="Tab / Shift+Tab" Foreground="#1F9AD9" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="Step focus through tiles, bars, and controls" Foreground="#9A9A9A" FontSize="13" />
+
+                        <TextBlock x:Name="Hint5" Grid.Row="5" Grid.Column="0" Text="Ctrl+C / Ctrl+V" Foreground="#1F9AD9" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="Copy and paste text, images, and files" Foreground="#9A9A9A" FontSize="13" />
+
+                        <TextBlock x:Name="Hint6" Grid.Row="6" Grid.Column="0" Text="F11" Foreground="#1F9AD9" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Grid.Row="6" Grid.Column="1" Text="Toggle fullscreen window" Foreground="#9A9A9A" FontSize="13" />
+
+                        <TextBlock x:Name="Hint7" Grid.Row="7" Grid.Column="0" Text="Ctrl+Shift+A" Foreground="#1F9AD9" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Grid.Row="7" Grid.Column="1" Text="Route phone audio to this PC" Foreground="#9A9A9A" FontSize="13" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
