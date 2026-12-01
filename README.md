@@ -1,6 +1,6 @@
 # LUMOS-Companion
 
-Cross-platform desktop companion window for [LUMOS](https://github.com/Open-System-Query/LUMOS) over USB or local networks, with built-in **Mosaic** and **Aura** themes plus custom JSON theme import.
+Cross-platform desktop companion window for [LUMOS](https://github.com/Open-System-Query/lumos) over USB or local networks, with built-in **Mosaic** and **Aura** themes plus custom JSON theme import.
 
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
@@ -79,9 +79,9 @@ Optional CLI flags: `LUMOS-Companion --host <device-ip> --port 2326 --theme <id-
 
 ## Related Repositories
 
-- **[LUMOS](https://github.com/Open-System-Query/LUMOS):** Core mobile operating system.
+- **[LUMOS](https://github.com/Open-System-Query/lumos):** Core mobile operating system.
 - **[LUMUI](https://github.com/open-system-query/lumui):** General-purpose semantic UI framework.
-- **[LUMOS-Design-Mosaic](https://github.com/Open-System-Query/LUMOS-Design-Mosaic)** & **[LUMOS-Design-Aura](https://github.com/Open-System-Query/LUMOS-Design-Aura):** Built-in design packs.
+- **[LUMOS-Design-Mosaic](https://github.com/Open-System-Query/lumos-design-mosaic)** & **[LUMOS-Design-Aura](https://github.com/Open-System-Query/lumos-design-aura):** Built-in design packs.
 
 ## License
 
